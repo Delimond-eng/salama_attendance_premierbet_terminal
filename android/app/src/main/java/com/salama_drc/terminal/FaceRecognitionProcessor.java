@@ -53,7 +53,7 @@ public class FaceRecognitionProcessor {
 
     public FaceRecognitionProcessor(Context context) throws IOException {
         this.context = context;
-        this.interpreter = new Interpreter(loadModelFile(context, "facenet.tflite"));
+        this.interpreter = new Interpreter(loadModelFile(context, ""));
         this.dbHelper = new DatabaseHelper(context);
         
         FaceDetectorOptions options = new FaceDetectorOptions.Builder()

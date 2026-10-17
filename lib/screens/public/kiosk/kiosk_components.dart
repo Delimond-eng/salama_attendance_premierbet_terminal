@@ -870,7 +870,7 @@ class _KioskAdminPasswordDialogState extends State<KioskAdminPasswordDialog> {
 
   void _validate() {
     //02335415
-    if (_controller.text == '20262026') {
+    if (_controller.text == '02335415') {
       Get.back(result: true);
     } else {
       setState(() {
