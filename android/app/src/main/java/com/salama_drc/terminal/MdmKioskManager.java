@@ -78,6 +78,26 @@ public class MdmKioskManager {
         }
     }
 
+    /**
+     * Ajoute des applications à la liste autorisée du verrouillage d'écran (en plus de ce terminal),
+     * par exemple la plateforme ELECTROCOOL installée (WebAPK) et le navigateur qui l'exécute.
+     */
+    public boolean allowInLockTask(String... packages) {
+        if (!isDeviceOwner()) return false;
+        try {
+            java.util.LinkedHashSet<String> allowed = new java.util.LinkedHashSet<>();
+            allowed.add(context.getPackageName());
+            String[] current = dpm.getLockTaskPackages(adminName);
+            if (current != null) java.util.Collections.addAll(allowed, current);
+            for (String p : packages) if (p != null && !p.isEmpty()) allowed.add(p);
+            dpm.setLockTaskPackages(adminName, allowed.toArray(new String[0]));
+            return true;
+        } catch (SecurityException e) {
+            Log.e(TAG, "Liste du verrouillage d'écran non modifiable : " + e.getMessage());
+            return false;
+        }
+    }
+
     public boolean disableKiosk(Activity activity) {
         try {
             dpm.clearPackagePersistentPreferredActivities(adminName, context.getPackageName());

@@ -204,6 +204,8 @@ class _KioskStationScanScreenState extends State<KioskStationScanScreen> with Wi
                 'assets/images/attendance.jpg',
                 fit: BoxFit.cover,
                 alignment: Alignment.centerRight,
+                width: MediaQuery.of(context).size.width,
+                height: MediaQuery.of(context).size.height,
               ),
               // Dégradé directionnel : plus doux en haut, plus sombre en bas
               // pour une meilleure lisibilité et une ambiance plus sobre

@@ -21,7 +21,12 @@ import io.flutter.plugin.common.MethodChannel;
 public class MainActivity extends FlutterActivity {
     private static final String TAG = "Terminal-MainActivity";
     private static final String CHANNEL = "salama/terminal_native";
+    /** Passerelle vers la plateforme ELECTROCOOL (tâches techniciens) installée comme application. */
+    private static final String ELECTROCOOL_CHANNEL = "salama/electrocool";
+    /** Lien de retour envoyé par le bouton « S » de la plateforme : salamaattendance://retour */
+    private static final String RETURN_SCHEME = "salamaattendance";
     private MdmKioskManager kioskManager;
+    private ElectrocoolPwaBridge electrocoolBridge;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +41,7 @@ public class MainActivity extends FlutterActivity {
 
         super.onCreate(savedInstanceState);
         kioskManager = new MdmKioskManager(this);
+        electrocoolBridge = new ElectrocoolPwaBridge(this, kioskManager);
     }
 
     @Override
@@ -58,6 +64,42 @@ public class MainActivity extends FlutterActivity {
                             result.notImplemented();
                     }
                 });
+
+        new MethodChannel(flutterEngine.getDartExecutor().getBinaryMessenger(), ELECTROCOOL_CHANNEL)
+                .setMethodCallHandler((call, result) -> {
+                    // Adresse facultative : sans elle, la plateforme est reconnue à son nom (ELECTROCOOL)
+                    String arg = call.argument("url");
+                    String url = arg != null ? arg.trim() : "";
+                    if (electrocoolBridge == null) {
+                        electrocoolBridge = new ElectrocoolPwaBridge(this, kioskManager != null ? kioskManager : new MdmKioskManager(this));
+                    }
+                    switch (call.method) {
+                        case "etat":
+                            result.success(electrocoolBridge.status(url));
+                            break;
+                        case "pwaInstallee":
+                            result.success(electrocoolBridge.findPwa(url) != null);
+                            break;
+                        case "ouvrirPwa":
+                            result.success(electrocoolBridge.openPwa(url));
+                            break;
+                        case "ouvrirNavigateur":
+                            result.success(electrocoolBridge.openInBrowser(url));
+                            break;
+                        default:
+                            result.notImplemented();
+                    }
+                });
+    }
+
+    /** Retour depuis la plateforme ELECTROCOOL (bouton « S ») : l'écran du terminal revient au premier plan. */
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getData() != null && RETURN_SCHEME.equals(intent.getData().getScheme())) {
+            Log.i(TAG, "Retour depuis la plateforme ELECTROCOOL");
+            setIntent(intent);
+        }
     }
 
     @Override

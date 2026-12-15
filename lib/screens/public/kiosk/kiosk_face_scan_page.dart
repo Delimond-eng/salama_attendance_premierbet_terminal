@@ -50,7 +50,7 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
   final Duration _minClosedDuration = const Duration(milliseconds: 60);
   final Duration _maxClosedDuration = const Duration(milliseconds: 1200);
   final Duration _minTimeBetweenCaptures = const Duration(milliseconds: 1300);
-  
+
   final FaceDetector _faceDetector = FaceDetector(
     options: FaceDetectorOptions(
       performanceMode: FaceDetectorMode.accurate,
@@ -62,7 +62,7 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
     final url = Api.baseUrl.toLowerCase();
     if (url.contains('electrocool')) return 'electrocool';
     if (url.contains('premierbet')) return 'premierbet';
-    if (url.contains('chanimetal')) return 'chanimetal';
+    if (url.contains('magenya-attendance')) return 'magenya-attendance';
     if (url.contains('md')) return 'md';
     return 'default';
   }
@@ -102,7 +102,7 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
           _isProcessingFrame = false;
         });
       }
-      
+
       try {
         _controller!.startImageStream((image) {
           if (_isProcessingFrame || _isSuccess || _isCapturing) return;
@@ -166,7 +166,8 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
               _closedStartTime = null;
               _blinkStartCenter = null;
             }
-          } else if (_client != 'premierbet' &&
+          } else if ((_client != 'premierbet' ||
+                  _client != 'magenya-attendance') &&
               _failedAttempts < 2 &&
               !_isConfirmingClosure) {
             final leftEye = face.leftEyeOpenProbability ?? 1.0;
@@ -204,7 +205,7 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
       if (_controller!.value.isStreamingImages) {
         await _controller!.stopImageStream();
       }
-      
+
       final file = await _controller!.takePicture();
       EasyLoading.show(status: 'Analyse biométrique...');
       final res = await faceRecognitionController.recognizeFaceFromImage(file);
@@ -227,7 +228,8 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
       } else {
         _failedAttempts++;
         EasyLoading.showInfo(
-          (_client == 'premierbet' || _failedAttempts >= 2)
+          ((_client == 'premierbet' || _client == 'magenya-attendance') ||
+                  _failedAttempts >= 2)
               ? "Identité non reconnue. Veuillez réessayer."
               : "Identité non reconnue. Réessayez le clignement des yeux.",
         );
@@ -322,7 +324,7 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
         // Succès : Affichage overlay et retour immédiat au scan
         String msg = serverMessage ?? 'Opération réussie';
         if (specialMessage != null) msg += "\n$specialMessage";
-        
+
         EasyLoading.showSuccess(msg, duration: const Duration(seconds: 2));
         _resetCamera();
       }
@@ -348,7 +350,7 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
         _blinkStartCenter = null;
         _closedStartTime = null;
       });
-      
+
       if (_controller != null && _controller!.value.isStreamingImages) {
         _controller!.stopImageStream().then((_) => _startLiveStream());
       } else {
@@ -372,8 +374,12 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
       value: SystemUiOverlayStyle(
         statusBarColor: _isSuccess ? Colors.white : Colors.transparent,
         systemNavigationBarColor: _isSuccess ? Colors.white : Colors.black,
-        systemNavigationBarIconBrightness: _isSuccess ? Brightness.dark : Brightness.light,
-        statusBarIconBrightness: _isSuccess ? Brightness.dark : Brightness.light,
+        systemNavigationBarIconBrightness: _isSuccess
+            ? Brightness.dark
+            : Brightness.light,
+        statusBarIconBrightness: _isSuccess
+            ? Brightness.dark
+            : Brightness.light,
         statusBarBrightness: _isSuccess ? Brightness.dark : Brightness.light,
       ),
       child: Scaffold(
@@ -421,7 +427,10 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
                     const Spacer(),
                     _buildHint(scale),
                     SizedBox(height: 20 * scale),
-                    if (_client == 'premierbet' || _client=='md' || _failedAttempts >= 2 || _isConfirmingClosure)
+                    if (_client == 'premierbet' ||
+                        _client == 'magenya-attendance' ||
+                        _failedAttempts >= 2 ||
+                        _isConfirmingClosure)
                       _buildCaptureButton(scale),
                     SizedBox(height: 40 * scale),
                   ] else ...[
@@ -520,7 +529,7 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
           const SizedBox(height: 25),
           _buildActionGrid(context, scale),
           const SizedBox(height: 15),
-          if (_client == 'chanimetal' || _client == 'premierbet')
+          if (_client == 'magenya-attendance' || _client == 'premierbet')
             Center(
               child: TextButton.icon(
                 onPressed: _resetCamera,
@@ -553,7 +562,8 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
       } else {
         msg = "Clignez des yeux pour valider";
       }
-    } else if (_client == 'premierbet' || _failedAttempts >= 2) {
+    } else if ((_client == 'premierbet' || _client == 'magenya-attendance') ||
+        _failedAttempts >= 2) {
       msg = "Appuyez sur le bouton pour scanner";
     } else {
       msg = "Clignez des yeux pour valider";
@@ -568,11 +578,7 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.remove_red_eye,
-            color: Colors.white,
-            size: 16 * scale,
-          ),
+          Icon(Icons.remove_red_eye, color: Colors.white, size: 16 * scale),
           const SizedBox(width: 8),
           Text(
             msg,
@@ -675,10 +681,10 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
           children: [
             _ReferenceButton(
               icon: Icons.build_circle_rounded,
-              label: 'Maint. & Tâches',
+              label: 'Début Maint.',
               color: Colors.indigo,
               secondaryColor: Colors.indigoAccent,
-              onTap: () => _submit('maintenance-in', openTasks: true),
+              onTap: () => _submit('maintenance-in'),
             ),
             _ReferenceButton(
               icon: Icons.build_rounded,
@@ -691,7 +697,28 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
         ),
       );
       rows.add(const SizedBox(height: 12));
-    } else if (_client != 'premierbet') {
+      rows.add(
+        Row(
+          children: [
+            _ReferenceButton(
+              icon: Icons.check_circle_outline_rounded,
+              label: 'Confirmation',
+              color: Colors.blue,
+              secondaryColor: Colors.lightBlueAccent,
+              onTap: () => _submit('Confirmation'),
+            ),
+            _ReferenceButton(
+              icon: Icons.refresh_rounded,
+              label: 'Relancer',
+              color: const Color(0xFF4D5B78),
+              secondaryColor: const Color(0xFF8A96AE),
+              onTap: _resetCamera,
+            ),
+          ],
+        ),
+      );
+      rows.add(const SizedBox(height: 12));
+    } else if (_client != 'premierbet' && _client != 'magenya-attendance') {
       rows.add(
         Row(
           children: [
@@ -716,7 +743,6 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
       rows.add(
         Row(
           children: [
-
             _ReferenceButton(
               icon: Icons.refresh_rounded,
               label: 'Relancer',
@@ -728,8 +754,7 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
         ),
       );
       rows.add(const SizedBox(height: 12));
-    }
-    else if (_client == 'premierbet') {
+    } else if (_client == 'premierbet' || _client == 'magenya-attendance') {
       rows.add(
         Row(
           children: [
@@ -752,7 +777,6 @@ class _KioskFaceScanPageState extends State<KioskFaceScanPage> {
       );
       rows.add(const SizedBox(height: 12));
     }
-
     return Column(children: rows);
   }
 }
@@ -832,10 +856,31 @@ class FaceMaskOverlayPainter extends CustomPainter {
     ];
 
     final List<List<int>> connections = [
-      [0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6],
-      [5, 7], [6, 7], [5, 9], [6, 10], [9, 8], [10, 8], [11, 12],
-      [7, 11], [7, 12], [11, 8], [12, 8], [3, 1], [4, 2], [0, 7],
-      [3, 7], [4, 7], [5, 11], [6, 12],
+      [0, 1],
+      [0, 2],
+      [1, 2],
+      [1, 3],
+      [2, 4],
+      [3, 5],
+      [4, 6],
+      [5, 7],
+      [6, 7],
+      [5, 9],
+      [6, 10],
+      [9, 8],
+      [10, 8],
+      [11, 12],
+      [7, 11],
+      [7, 12],
+      [11, 8],
+      [12, 8],
+      [3, 1],
+      [4, 2],
+      [0, 7],
+      [3, 7],
+      [4, 7],
+      [5, 11],
+      [6, 12],
     ];
 
     for (var conn in connections) {

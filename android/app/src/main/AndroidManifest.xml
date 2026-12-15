@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.MANAGE_DEVICE_ADMIN" />
     <!-- Requis pour permettre l'installation d'applications / mises à jour OTA -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Trouver la plateforme ELECTROCOOL installée depuis Chrome (WebAPK) : terminal en MDM, hors Play Store -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
     <uses-feature android:name="android.hardware.camera" />
     <uses-feature android:name="android.hardware.camera.autofocus" />
@@ -23,8 +25,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
-            android:taskAffinity=""
+            android:launchMode="singleTask"
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
@@ -39,6 +40,15 @@
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- Retour depuis la plateforme ELECTROCOOL (bouton « S ») : salamaattendance://retour -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="salamaattendance" android:host="retour" />
+            </intent-filter>
+            <!-- Le lien de retour ramène simplement l'écran : pas de navigation Flutter automatique -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
         </activity>
 
         <!-- Configuration du FileProvider obligatoire pour ota_update (Android 7.0+) -->
@@ -89,6 +99,12 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Trouver la plateforme ELECTROCOOL installée depuis Chrome (WebAPK) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
         </intent>
     </queries>
 </manifest>

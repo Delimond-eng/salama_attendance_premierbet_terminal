@@ -269,7 +269,8 @@ class KioskScanFrame extends StatefulWidget {
   State<KioskScanFrame> createState() => _KioskScanFrameState();
 }
 
-class _KioskScanFrameState extends State<KioskScanFrame> with SingleTickerProviderStateMixin {
+class _KioskScanFrameState extends State<KioskScanFrame>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
@@ -333,7 +334,7 @@ class _AdvancedScannerPainter extends CustomPainter {
     final double scanLineY = size.height * progress;
     final double horizontalPadding = size.width * 0.05;
     final double lineWidth = size.width - (2 * horizontalPadding);
-    
+
     // 1. Dessiner le "trail" (la traînée lumineuse derrière la ligne)
     final double trailHeight = size.height * 0.15;
     final Rect trailRect = Rect.fromLTRB(
@@ -347,10 +348,7 @@ class _AdvancedScannerPainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [
-          color.withValues(alpha: 0.0),
-          color.withValues(alpha: 0.2),
-        ],
+        colors: [color.withValues(alpha: 0.0), color.withValues(alpha: 0.2)],
       ).createShader(trailRect);
 
     // On ne dessine la traînée que si elle est visible dans le cadre
@@ -370,7 +368,7 @@ class _AdvancedScannerPainter extends CustomPainter {
     final Paint glowPaint = Paint()
       ..color = color.withValues(alpha: 0.4)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-    
+
     canvas.drawLine(
       Offset(horizontalPadding, scanLineY),
       Offset(size.width - horizontalPadding, scanLineY),
@@ -401,7 +399,11 @@ class _AdvancedScannerPainter extends CustomPainter {
     // 4. Petits points d'énergie aux extrémités de la ligne
     final Paint pointPaint = Paint()..color = Colors.white;
     canvas.drawCircle(Offset(horizontalPadding, scanLineY), 1.5, pointPaint);
-    canvas.drawCircle(Offset(size.width - horizontalPadding, scanLineY), 1.5, pointPaint);
+    canvas.drawCircle(
+      Offset(size.width - horizontalPadding, scanLineY),
+      1.5,
+      pointPaint,
+    );
   }
 
   @override
@@ -481,7 +483,7 @@ class _CornerPainter extends CustomPainter {
 
     // Ajouter une petite bordure blanche interne pour un effet "glass" ou "tech"
     canvas.drawPath(path, paint);
-    
+
     final innerPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.5)
       ..strokeWidth = 1.5

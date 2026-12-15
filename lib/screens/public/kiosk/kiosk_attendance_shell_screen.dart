@@ -11,6 +11,7 @@ import '/kernel/services/api.dart';
 import '/kernel/services/native_face_service.dart';
 import 'kiosk_admin_faces_page.dart';
 import 'kiosk_components.dart';
+import 'kiosk_electrocool_button.dart';
 import 'kiosk_station_scan_screen.dart';
 
 /// Palette d'accent dédiée à cet écran. Indépendante de [KioskColors]
@@ -144,7 +145,7 @@ class _KioskAttendanceShellScreenState extends State<KioskAttendanceShellScreen>
   }
 
   Future<void> _handleBack() async {
-    if (_client == 'premierbet') {
+    if (_client == 'premierbet' || _client == 'magenya-attendance') {
       _showAdminAuth(widget.onBack);
     } else {
       widget.onBack();
@@ -171,6 +172,9 @@ class _KioskAttendanceShellScreenState extends State<KioskAttendanceShellScreen>
         ),
         child: Scaffold(
           backgroundColor: Colors.black,
+          // Client ELECTROCOOL uniquement : accès à la plateforme des tâches techniciens
+          floatingActionButton: _client == 'electrocool' ? const ElectrocoolTasksButton() : null,
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
           body: Stack(
             fit: StackFit.expand,
             children: [
@@ -720,6 +724,7 @@ import '/kernel/services/api.dart';
 import '/kernel/services/native_face_service.dart';
 import 'kiosk_admin_faces_page.dart';
 import 'kiosk_components.dart';
+import 'kiosk_electrocool_button.dart';
 import 'kiosk_station_scan_screen.dart';
 
 class KioskAttendanceShellScreen extends StatefulWidget {
@@ -821,6 +826,9 @@ class _KioskAttendanceShellScreenState extends State<KioskAttendanceShellScreen>
         ),
         child: Scaffold(
           backgroundColor: Colors.black,
+          // Client ELECTROCOOL uniquement : accès à la plateforme des tâches techniciens
+          floatingActionButton: _client == 'electrocool' ? const ElectrocoolTasksButton() : null,
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
           body: Stack(
             fit: StackFit.expand,
             children: [
